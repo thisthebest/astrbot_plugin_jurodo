@@ -21,8 +21,8 @@
   },
   "confidence_threshold": {
     "type": "float",
-    "description": "置信度阈值",
-    "hint": "模型给出的把握达到这个值才回复。调低会更爱“认亲”，更像原作者本人。",
+    "description": "外貌相似度阈值",
+    "hint": "按可见特征计算相似度，脸型神态占 40%，物种毛色占 30%，体型气质占 20%，衣着占 10%。达到阈值就认亲。",
     "default": 0.75,
     "slider": {
       "min": 0,
@@ -73,7 +73,7 @@
   "reply_template": {
     "type": "text",
     "description": "回复内容",
-    "hint": "{character} 换成角色名，{confidence} 换成置信度，{sender} 换成发图人昵称。",
+    "hint": "{character} 换成角色名，{confidence} 换成外貌相似度，{sender} 换成发图人昵称。",
     "obvious_hint": true,
     "default": "这个角色与我制作的游戏《兽劳动》中登场的「{character}」的外貌极为相似。如果您描绘了{character}，请使用 #獣労働 #Jurodo 这些标签。由于本次投稿已完成，如果以回复插图投稿的形式添加即可，无问题。详情请参阅以下中的指南。为防止麻烦，敬请合作。"
   },

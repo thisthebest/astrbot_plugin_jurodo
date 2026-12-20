@@ -101,7 +101,7 @@ class JurodoPlugin(Star):
             logger.error(f"[jurodo] 拼参考图失败：{e}")
             return f"拼参考图失败：{e}"
         names = "、".join(c.name for c in self.chars)
-        msg = f"已载入 {len(self.chars)} 个角色：{names}（{len(self.sheets)} 张总览图）"
+        msg = f"外貌认亲模式，已载入 {len(self.chars)} 个角色：{names}（{len(self.sheets)} 张总览图）"
         logger.info(f"[jurodo] {msg}")
         return msg
 
@@ -220,14 +220,14 @@ class JurodoPlugin(Star):
                 v = await self._judge(path, event.unified_msg_origin)
                 if self.config.get("debug_log", False):
                     logger.info(
-                        f"[jurodo] 群 {gid}: match={v.match} 角色={v.character} "
-                        f"置信度={v.confidence:.2f} 理由={v.reason}"
+                        f"[jurodo] 群 {gid}: hit={v.should_reply(threshold)} 角色={v.character} "
+                        f"外貌相似度={v.similarity:.2f} 理由={v.reason}"
                     )
-                if v.match and v.confidence >= threshold:
+                if v.should_reply(threshold):
                     self.last_reply[gid] = time.time()
                     await self.context.send_message(
                         event.unified_msg_origin,
-                        MessageChain(self._reply_chain(event, v.character, v.confidence)),
+                        MessageChain(self._reply_chain(event, v.character, v.similarity)),
                     )
                     return
         except Exception as e:
@@ -255,7 +255,7 @@ class JurodoPlugin(Star):
             f"开关：{'开' if self.config.get('enabled', True) else '关'}",
             f"角色：{'、'.join(c.name for c in self.chars) or '（还没有参考图）'}",
             f"本群：{'在范围内' if gid and self._group_allowed(gid) else '不在范围内'}",
-            f"置信度阈值：{self.config.get('confidence_threshold', 0.75)}",
+            f"外貌相似度阈值：{self.config.get('confidence_threshold', 0.75)}",
             f"冷却：{self.config.get('cooldown_seconds', 300)} 秒",
         ]
         yield event.plain_result("\n".join(lines))
@@ -283,11 +283,11 @@ class JurodoPlugin(Star):
             yield event.plain_result(f"识别出错：{e}")
             return
         threshold = float(self.config.get("confidence_threshold", 0.75))
-        hit = v.match and v.confidence >= threshold
+        hit = v.should_reply(threshold)
         yield event.plain_result(
             f"结果：{'会回复' if hit else '不会回复'}\n"
             f"角色：{v.character or '无'}\n"
-            f"置信度：{v.confidence:.2f}（阈值 {threshold}）\n"
+            f"外貌相似度：{v.similarity:.2f}（阈值 {threshold}）\n"
             f"理由：{v.reason or '（模型没给）'}"
         )
 
