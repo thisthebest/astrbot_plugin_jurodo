@@ -1,9 +1,9 @@
 name: astrbot_plugin_jurodo
 author: haohao
-version: "1.1.0"
+version: "1.2.0"
 desc: 群里有人发图时，用多模态模型对照参考图找出外貌最像的《獣労働》角色，相似度达标就回复作者那段经典的“外貌极为相似”评论。
 display_name: 兽劳动认亲
-short_desc: 群图里有长得像《獣労働》角色的兽人就自动“认亲”。
+short_desc: 看图认亲，支持三种模式、分项鉴定和群内排行。
 category: entertainment
 tags:
   - jurodo

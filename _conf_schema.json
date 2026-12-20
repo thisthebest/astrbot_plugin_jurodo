@@ -7,7 +7,7 @@
   "group_whitelist": {
     "type": "list",
     "description": "生效的群号",
-    "hint": "留空表示所有群都生效。填群号，例如 123456789。",
+    "hint": "填纯群号或完整会话 ID，如 QQ:GroupMessage:123456789。留空对所有群生效。",
     "obvious_hint": true,
     "default": []
   },
@@ -22,7 +22,7 @@
   "confidence_threshold": {
     "type": "float",
     "description": "外貌相似度阈值",
-    "hint": "按可见特征计算相似度，脸型神态占 40%，物种毛色占 30%，体型气质占 20%，衣着占 10%。达到阈值就认亲。",
+    "hint": "宽松模式使用此阈值。严谨模式最低 75%，疯狂碰瓷模式最高 25%。所有模式都要求核心外貌特征。",
     "default": 0.75,
     "slider": {
       "min": 0,
@@ -39,7 +39,7 @@
   "min_check_interval": {
     "type": "int",
     "description": "识别间隔（秒）",
-    "hint": "同一个群两次调用模型之间至少隔多久，用来省钱。",
+    "hint": "自动识别按群排队。新图片调用模型前等待，过滤掉的图片和缓存命中不占间隔。",
     "default": 10
   },
   "max_images_per_message": {
@@ -85,6 +85,72 @@
   "debug_log": {
     "type": "bool",
     "description": "在日志里记录每次识别结果",
-    "default": false
+    "default": false,
+    "hint": "记录群、模式、来源、角色和分数，不记录图片或模型理由。"
+  },
+  "default_mode": {
+    "type": "string",
+    "description": "默认认亲模式",
+    "hint": "群管理员或机器人管理员的权限以 AstrBot 为准。已单独设置模式的群保持原选择。",
+    "default": "宽松",
+    "options": [
+      "严谨",
+      "宽松",
+      "疯狂碰瓷"
+    ]
+  },
+  "face_crops": {
+    "type": "bool",
+    "description": "生成头肩参考图",
+    "hint": "附上每个角色第一张竖版立绘的上部居中特写。非居中构图可关闭，节省图片输入。",
+    "default": true
+  },
+  "queue_size": {
+    "type": "int",
+    "description": "每群等待消息上限",
+    "hint": "满时丢弃新消息。认亲成功进入冷却后跳过积压消息。",
+    "default": 8
+  },
+  "max_concurrency": {
+    "type": "int",
+    "description": "全局识图并发上限",
+    "hint": "自动识别和手动鉴定共用。",
+    "default": 3
+  },
+  "cache_hours": {
+    "type": "int",
+    "description": "结果缓存时间（小时）",
+    "hint": "仅在内存中保存相似度结果，设为 0 可关闭。",
+    "default": 24
+  },
+  "cache_entries": {
+    "type": "int",
+    "description": "缓存条目上限",
+    "hint": "按最近使用顺序淘汰。",
+    "default": 512
+  },
+  "model_timeout": {
+    "type": "int",
+    "description": "单次识图超时（秒）",
+    "hint": "超时后按重试次数处理。",
+    "default": 45
+  },
+  "model_retries": {
+    "type": "int",
+    "description": "识图失败重试次数",
+    "hint": "超时、网络或评分格式错误时重试，最多 3 次。重试可能产生额外费用。",
+    "default": 1
+  },
+  "allow_manual": {
+    "type": "bool",
+    "description": "允许群成员手动鉴定",
+    "hint": "仅对白名单群开放 /认亲鉴定，独立于自动识别。",
+    "default": true
+  },
+  "manual_interval": {
+    "type": "int",
+    "description": "群成员鉴定间隔（秒）",
+    "hint": "同一个群同时只处理一次手动鉴定。管理员 /jurodo test 不受此限。",
+    "default": 10
   }
 }
